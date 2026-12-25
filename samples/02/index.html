@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>두근두근 급식실</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 24px auto; padding: 0 16px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+    button { font-size: 16px; padding: 6px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+<aside style="margin:12px auto;padding:10px 14px;border:1px solid #e1b94c;border-radius:10px;background:#fff7dc;color:#4b3807;font:14px system-ui;max-width:960px"><b>서현고등학교 · 수업용 연습판</b> | 모의 실습용입니다. 가입·공개·제출·외부 시트 연결은 교사 안내 전까지 진행하지 마세요. 예시는 나이스 공개 급식 데이터 조회 또는 브라우저 안에서만 동작합니다. 학생 정보 입력 금지.</aside>
+  <h1>두근두근 급식실</h1>
+  <p id="info">오늘 메뉴를 불러오는 중…</p>
+  <div id="menus"></div>
+
+  <script>
+    const NEIS = "https://open.neis.go.kr/hub/mealServiceDietInfo";
+    const DAY = 24 * 60 * 60 * 1000;
+    const ymd = date => date.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).replaceAll("-", "");
+
+    // 오늘 급식을 찾는다. 오늘 급식이 없으면(주말 · 방학) 1주씩 거슬러 올라가 가장 최근 급식을 찾는다
+    async function getMeal() {
+      for (let week = 0; week < 15; week++) {
+        const end = new Date(Date.now() - 7 * week * DAY);
+        const params = new URLSearchParams({
+          Type: "json", ATPT_OFCDC_SC_CODE: "J10", SD_SCHUL_CODE: "7530081", MMEAL_SC_CODE: "2",
+          MLSV_FROM_YMD: ymd(new Date(end.getTime() - 6 * DAY)), MLSV_TO_YMD: ymd(end),
+        });
+        const data = await (await fetch(NEIS + "?" + params)).json();
+        if (!data.mealServiceDietInfo) continue;                // 이 주에는 급식이 없다
+        const row = data.mealServiceDietInfo[1].row.at(-1);     // 날짜순으로 오므로 마지막 줄이 가장 최근
+        // 메뉴는 <br/>로 이어져 온다. 나누고, 뒤의 (알레르기 번호)를 지운다
+        const menus = row.DDISH_NM.split("<br/>").map(item => item.replace(/\([0-9.\s]*\)/g, "").trim()).filter(item => item);
+        return { day: row.MLSV_YMD, menus: menus };
+      }
+      return null;
+    }
+
+    // 화면에 보일 안내: 오늘 급식이 아니면 며칠 급식인지 알려 준다
+    function label(day) {
+      const date = `${Number(day.slice(4, 6))}월 ${Number(day.slice(6, 8))}일`;
+      return day === ymd(new Date()) ? `오늘(${date}) 점심입니다.` : `오늘은 급식이 없어 최근 급식(${date})을 보여 줍니다.`;
+    }
+
+    const hearts = {};   // 메뉴별 하트 수 (새로고침하면 사라진다)
+
+    function draw(menus) {
+      const box = document.getElementById("menus");
+      box.innerHTML = "";
+      for (const menu of menus) {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `<span>${menu}</span>`;
+        const button = document.createElement("button");
+        button.textContent = `❤️ ${hearts[menu] || 0}`;
+        button.onclick = () => { hearts[menu] = (hearts[menu] || 0) + 1; draw(menus); };
+        row.append(button);
+        box.append(row);
+      }
+    }
+
+    getMeal().then(meal => {
+      const info = document.getElementById("info");
+      if (!meal) { info.textContent = "급식을 찾지 못했습니다."; return; }
+      info.textContent = label(meal.day) + " 좋아하는 메뉴에 하트를 눌러 주세요.";
+      draw(meal.menus);
+    }).catch(() => { document.getElementById("info").textContent = "나이스에 연결하지 못했습니다. 잠시 뒤 새로고침하세요."; });
+  </script>
+<p style="font:12px system-ui;color:#655;max-width:960px;margin:18px auto">원작: 「두근두근 급식실」 송석리(서울 당곡고등학교) · <a href="https://github.com/greatsong/dglunch">원본 저장소</a> · 교재 CC BY-NC-SA 4.0, 코드 MIT. 서현고용 수업용 연습판에서 학교 및 연결 설정을 수정했습니다.</p>
+</body>
+</html>
