@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>두근두근 급식실</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 24px auto; padding: 0 16px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+    button { font-size: 16px; padding: 6px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+    .bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+    .bar .name { width: 150px; text-align: right; font-size: 14px; }
+    .bar .fill { background: #f28c8c; height: 18px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<aside style="margin:12px auto;padding:10px 14px;border:1px solid #e1b94c;border-radius:10px;background:#fff7dc;color:#4b3807;font:14px system-ui;max-width:960px"><b>서현고등학교 · 수업용 연습판</b> | 모의 실습용입니다. 가입·공개·제출·외부 시트 연결은 교사 안내 전까지 진행하지 마세요. 예시는 나이스 공개 급식 데이터 조회 또는 브라우저 안에서만 동작합니다. 학생 정보 입력 금지.</aside>
+<script>
+  // 샘플 전용: 구글 시트 대신 이 브라우저 안에 저장한다. 실제 앱에는 이 부분이 없다
+  (function () {
+    const realFetch = window.fetch, rows = [];
+    window.fetch = function (url, opts) {
+      if (!String(url).startsWith("demo://sheet")) return realFetch(url, opts);
+      const p = new URL(String(url).replace("demo://sheet", "https://demo.invalid/")).searchParams;
+      let body;
+      if (p.get("menu")) {
+        const code = (p.get("code") || "").trim().toUpperCase();
+        if (p.has("code") && rows.some(r => r[0] === p.get("date") && r[2] === code)) body = { ok: false, error: "이 참가 코드는 오늘 이미 투표했습니다." };
+        else { rows.push([p.get("date"), p.get("menu"), code]); body = { ok: true }; }
+      } else {
+        const counts = {};
+        for (const [d, m] of rows) if (!p.get("date") || d === p.get("date")) counts[m] = (counts[m] || 0) + 1;
+        body = { ok: true, counts };
+      }
+      return Promise.resolve(new Response(JSON.stringify(body)));
+    };
+  })();
+</script>
+<p style="font:13px system-ui;color:#777;text-align:center">샘플 화면입니다. 실제 앱은 구글 시트에 저장하지만, 이 샘플은 브라우저 안에만 저장합니다.</p>
+
+  <h1>🍱 두근두근 급식실</h1>
+  <p><button id="refresh">새로고침</button> <span id="readTime"></span></p>
+  <p id="info">오늘 메뉴를 불러오는 중…</p>
+  <div id="menus"></div>
+  <h2>오늘의 하트 순위</h2>
+  <div id="rank"></div>
+
+  <script>
+    // 구글 시트 웹 앱 주소 (이 파일은 누구나 볼 수 있으니 이름이나 학번은 저장하지 않는다)
+    const SHEET_URL = "demo://sheet";  // 샘플: 실제 앱에서는 내 웹 앱 URL
+
+    // 시트와 주고받는 함수. 연결하지 못하면 화면 맨 위에 빨간 글씨로 알려 준다
+    //   저장: await callSheet({ date: 급식 날짜 여덟 자리, menu: 메뉴 이름 })
+    //   읽기: (await callSheet({ date: 급식 날짜 여덟 자리 })).counts  →  { 메뉴 이름: 하트 수 }
+    async function localSheet(values) {
+      const key = "seohyun-lunch-review:" + (location.pathname || "demo");
+      let rows = [];
+      try { rows = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { rows = window.__localReviewRows || []; }
+      if (values.menu) {
+        const c = String(values.code || "").trim().toUpperCase();
+        if (Object.hasOwn(values, "code") && (!c || rows.some(r => r.date === values.date && r.code === c))) {
+          return {ok:false, error: c ? "이 참가 코드는 오늘 이미 투표했습니다." : "참가 코드를 넣으세요."};
+        }
+        rows.push({date:String(values.date), menu:String(values.menu), code:c});
+        window.__localReviewRows = rows;
+        try { localStorage.setItem(key, JSON.stringify(rows)); } catch (_) {}
+        return {ok:true, counts:{}};
+      }
+      const counts={};
+      for (const r of rows) if (!values.date || r.date === values.date) counts[r.menu]=(counts[r.menu]||0)+1;
+      return {ok:true,counts};
+    }
+    async function callSheet(values) {
+      const notice = document.getElementById("sheetNotice") || document.createElement("p");
+      notice.id = "sheetNotice";
+      notice.style = "color: #c00; background: #fff; position: sticky; top: 0; margin: 0;";
+      document.body.prepend(notice);
+      if (values.menu) { notice.textContent = ""; document.body.inert = true; }   // 저장하는 동안 두 번 눌리지 않게 잠근다
+      let result;
+      try {
+        result = await localSheet(values); // 검토판: 외부로 쓰지 않음
+      } catch (e) {
+        result = { ok: false, error: "이 브라우저에서 모의 저장에 실패했습니다." };
+      }
+      if (values.menu) document.body.inert = false;
+      if (!result.ok) notice.textContent = "⚠️ " + result.error;
+      return { counts: {}, ...result };
+    }
+
+    const NEIS = "https://open.neis.go.kr/hub/mealServiceDietInfo";
+    const DAY = 24 * 60 * 60 * 1000;
+    const ymd = date => date.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).replaceAll("-", "");
+
+    // 오늘 급식을 찾는다. 오늘 급식이 없으면(주말 · 방학) 1주씩 거슬러 올라가 가장 최근 급식을 찾는다
+    async function getMeal() {
+      for (let week = 0; week < 15; week++) {
+        const end = new Date(Date.now() - 7 * week * DAY);
+        const params = new URLSearchParams({
+          Type: "json", ATPT_OFCDC_SC_CODE: "J10", SD_SCHUL_CODE: "7530081", MMEAL_SC_CODE: "2",
+          MLSV_FROM_YMD: ymd(new Date(end.getTime() - 6 * DAY)), MLSV_TO_YMD: ymd(end),
+        });
+        const data = await (await fetch(NEIS + "?" + params)).json();
+        if (!data.mealServiceDietInfo) continue;                // 이 주에는 급식이 없다
+        const row = data.mealServiceDietInfo[1].row.at(-1);     // 날짜순으로 오므로 마지막 줄이 가장 최근
+        // 메뉴는 <br/>로 이어져 온다. 나누고, 뒤의 (알레르기 번호)를 지운다
+        const menus = row.DDISH_NM.split("<br/>").map(item => item.replace(/\([0-9.\s]*\)/g, "").trim()).filter(item => item);
+        return { day: row.MLSV_YMD, menus: menus };
+      }
+      return null;
+    }
+
+    // 화면에 보일 안내: 오늘 급식이 아니면 며칠 급식인지 알려 준다
+    function label(day) {
+      const date = `${Number(day.slice(4, 6))}월 ${Number(day.slice(6, 8))}일`;
+      return day === ymd(new Date()) ? `오늘(${date}) 점심입니다.` : `오늘은 급식이 없어 최근 급식(${date})을 보여 줍니다.`;
+    }
+
+    let meal, hearts = {};   // hearts: 시트에 저장된 메뉴별 하트 수
+
+    // 시트에서 하트 수를 읽어 화면을 새로 그린다
+    async function load() {
+      const result = await callSheet({ date: meal.day });
+      if (!result.ok) return;                              // 못 읽었으면 지금 화면을 그대로 둔다
+      hearts = result.counts;
+      document.getElementById("readTime").textContent = new Date().toLocaleTimeString("ko-KR") + "에 읽음";
+      draw();
+    }
+
+    function draw() {
+      const box = document.getElementById("menus");
+      box.innerHTML = "";
+      for (const menu of meal.menus) {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `<span>${menu}</span>`;
+        const button = document.createElement("button");
+        button.textContent = `❤️ ${hearts[menu] || 0}`;
+        button.onclick = async () => {
+          hearts[menu] = (hearts[menu] || 0) + 1;            // 기다리지 않게 숫자를 먼저 올리고
+          draw();
+          const result = await callSheet({ date: meal.day, menu: menu });   // 시트에 한 줄 저장한다
+          if (!result.ok) { hearts[menu]--; draw(); }        // 저장하지 못했으면 숫자를 되돌린다
+        };
+        row.append(button);
+        box.append(row);
+      }
+      // 하트 순위 막대그래프. 하트가 없으면 안내 문구
+      const rank = Object.entries(hearts).filter(([menu, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+      const max = rank.length ? rank[0][1] : 1;
+      document.getElementById("rank").innerHTML = rank.length
+        ? rank.map(([menu, n]) => `<div class="bar"><span class="name">${menu}</span><span class="fill" style="width:${n / max * 300}px"></span>${n}</div>`).join("")
+        : "아직 하트가 없습니다.";
+    }
+
+    // 새로고침 버튼: 페이지는 그대로 두고 시트에서 하트 수만 다시 읽는다
+    document.getElementById("refresh").onclick = () => { if (meal) load(); };
+
+    getMeal().then(found => {
+      const info = document.getElementById("info");
+      if (!found) { info.textContent = "급식을 찾지 못했습니다."; return; }
+      meal = found;
+      info.textContent = label(meal.day) + " 좋아하는 메뉴에 하트를 눌러 주세요. 하트는 구글 시트에 저장됩니다.";
+      draw();   // 메뉴를 먼저 보여 주고
+      load();   // 시트에서 하트 수를 읽어 온다
+    }).catch(() => { document.getElementById("info").textContent = "나이스에 연결하지 못했습니다. 잠시 뒤 새로고침하세요."; });
+  </script>
+<p style="font:12px system-ui;color:#655;max-width:960px;margin:18px auto">원작: 「두근두근 급식실」 송석리(서울 당곡고등학교) · <a href="https://github.com/greatsong/dglunch">원본 저장소</a> · 교재 CC BY-NC-SA 4.0, 코드 MIT. 서현고용 수업용 연습판에서 학교 및 연결 설정을 수정했습니다.</p>
+</body>
+</html>
