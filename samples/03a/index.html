@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>날짜별 우리 학교 급식</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; }
+    input { font-size: 16px; padding: 6px; }
+    .cal { font-size: 28px; font-weight: 700; margin: 12px 0; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 12px; }
+  </style>
+</head>
+<body>
+<aside style="margin:12px auto;padding:10px 14px;border:1px solid #e1b94c;border-radius:10px;background:#fff7dc;color:#4b3807;font:14px system-ui;max-width:960px"><b>서현고등학교 · 수업용 연습판</b> | 모의 실습용입니다. 가입·공개·제출·외부 시트 연결은 교사 안내 전까지 진행하지 마세요. 예시는 나이스 공개 급식 데이터 조회 또는 브라우저 안에서만 동작합니다. 학생 정보 입력 금지.</aside>
+  <h1>🍱 날짜별 우리 학교 급식</h1>
+  <label>날짜를 고르세요 <input type="date" id="day"></label>
+  <div id="result"></div>
+
+  <script>
+    const NEIS = "https://open.neis.go.kr/hub/mealServiceDietInfo";
+    const dayInput = document.getElementById("day");
+    const result = document.getElementById("result");
+
+    // 날짜의 기본값은 한국 시간 기준 오늘 (sv-SE 형식 = 2026-12-01)
+    dayInput.value = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+
+    async function show() {
+      const ymd = dayInput.value.replaceAll("-", "");   // 2026-12-01 → 20261201
+      result.textContent = "불러오는 중…";
+      const params = new URLSearchParams({
+        Type: "json",
+        ATPT_OFCDC_SC_CODE: "J10",   // 경기도교육청
+        SD_SCHUL_CODE: "7530081",    // 서현고등학교
+        MMEAL_SC_CODE: "2",          // 중식
+        MLSV_YMD: ymd,
+      });
+      try {
+        const data = await (await fetch(NEIS + "?" + params)).json();
+        if (!data.mealServiceDietInfo) {
+          // 주말 · 방학처럼 급식이 없는 날은 RESULT의 CODE가 INFO-200이다
+          result.textContent = data.RESULT && data.RESULT.CODE === "INFO-200"
+            ? "이날은 급식 정보가 없습니다." : "급식 조회에 실패했습니다.";
+          return;
+        }
+        const row = data.mealServiceDietInfo[1].row[0];
+        // 메뉴별로 나누고 알레르기 번호를 지운다
+        const dishes = row.DDISH_NM.split("<br/>").map(d => d.replace(/\s*\([0-9.\s]+\)/g, "").trim()).filter(d => d);
+        result.innerHTML = `<div class="cal">칼로리 ${row.CAL_INFO}</div>` +
+          `<div class="cards">${dishes.map(d => `<div class="card">${d}</div>`).join("")}</div>`;
+      } catch (error) {
+        result.textContent = "나이스에 연결하지 못했습니다. 잠시 뒤 다시 고릅니다.";
+      }
+    }
+
+    dayInput.addEventListener("change", show);   // 날짜를 바꾸면 다시 불러온다
+    show();
+  </script>
+<p style="font:12px system-ui;color:#655;max-width:960px;margin:18px auto">원작: 「두근두근 급식실」 송석리(서울 당곡고등학교) · <a href="https://github.com/greatsong/dglunch">원본 저장소</a> · 교재 CC BY-NC-SA 4.0, 코드 MIT. 서현고용 수업용 연습판에서 학교 및 연결 설정을 수정했습니다.</p>
+</body>
+</html>
