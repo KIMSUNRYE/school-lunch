@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>서현고 급식 하트 모의 투표</title><link rel="stylesheet" href="assets/book.css"><style>body{font:16px system-ui;max-width:620px;margin:24px auto;padding:0 16px;color:#312c28;background:#fffbf0}.row{display:flex;justify-content:space-between;align-items:center;margin:10px 0;padding:12px 14px;border:1px solid #dabc75;border-radius:10px;background:#fff}button{font:inherit;cursor:pointer;background:#fff7dc;border:1px solid #dabc75;padding:8px 14px;border-radius:8px}aside{background:#ffefbd;padding:14px;border-radius:10px}</style></head><body>
+<h1>🍱 서현고 급식 하트 모의 투표</h1>
+<aside><b>수업용 연습판 · 2026. 12. 1. 중식</b><p>나이스에 공개된 실제 서현고등학교 메뉴를 이용한 예시입니다. 현재 급식 메뉴나 실제 학생 투표 집계가 아닙니다. 하트 수는 이 화면에서만 바뀌며, 외부 전송이 전혀 없습니다.</p></aside>
+<div id="menu"></div><button id="reset">모두 초기화</button><p><a href="lesson01.html">← 1차시 돌아가기</a></p>
+<script>
+const meals=["무농약발아현미밥","굴미역국","B봄동겉절이","새송이볶음/짬뽕맛","치즈스틱","돼지갈비양념구이","황금향"];
+let votes=meals.map(()=>0);
+function draw(){const list=document.getElementById("menu");list.replaceChildren();meals.forEach((m,i)=>{const row=document.createElement("div"),name=document.createElement("span"),btn=document.createElement("button");row.className="row";name.textContent=m;btn.textContent="❤️ "+votes[i];btn.setAttribute("aria-label",m+" 하트");btn.onclick=()=>{votes[i]++;draw()};row.append(name,btn);list.append(row)});}
+document.getElementById("reset").onclick=()=>{votes=meals.map(()=>0);draw()};draw();
+</script></body></html>
