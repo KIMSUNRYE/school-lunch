@@ -1,0 +1,137 @@
+/* 두근두근 급식실 웹 교재 전용 스타일 (공용 style.css 위에 얹는다) */
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+.jump a { padding: 6px 12px; border: 1px solid var(--border); border-radius: 99px; background: #fff; text-decoration: none; font-size: .86rem; font-weight: 700; color: var(--text-soft); }
+.ok { margin: 10px 0 4px; padding: 8px 12px; border-left: 4px solid var(--green); background: var(--green-soft); border-radius: 0 8px 8px 0; font-size: .92rem; font-weight: 600; }
+.mini-note { color: var(--muted); font-size: .86rem; margin: 6px 0; }
+
+/* 투표 주소 카드 */
+.vote-links { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.vote-card { border: 1px solid var(--border); border-radius: 14px; background: #fff; padding: 16px; text-align: center; }
+.vote-card a.big { display: inline-block; margin-bottom: 10px; padding: 10px 18px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 800; text-decoration: none; }
+.vote-card .qr { display: flex; justify-content: center; margin: 6px 0; }
+.vote-card .qr img, .vote-card .qr canvas { width: 150px; height: 150px; }
+.vote-card .url { font-size: .78rem; color: var(--muted); word-break: break-all; }
+
+/* 발문 */
+.ask { margin: 16px 0; padding: 22px 20px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); font-size: 1.25rem; font-weight: 800; text-align: center; line-height: 1.5; }
+
+/* 가입·배포 단계 */
+.setup details { border: 1px solid var(--border); border-radius: 12px; background: #fff; margin: 10px 0; }
+.setup summary { cursor: pointer; padding: 12px 16px; font-weight: 800; list-style: none; display: flex; align-items: center; gap: 10px; }
+.setup summary::-webkit-details-marker { display: none; }
+.setup summary .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; }
+.setup details[open] summary { border-bottom: 1px solid var(--border-soft); }
+.setup .body { padding: 6px 18px 14px; }
+.setup .body ol { padding-left: 20px; margin: 8px 0; }
+.setup .body li { margin: 4px 0; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+.shots figure { margin: 0; }
+.shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; display: block; }
+.shots figcaption { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+dl.fields { display: grid; gap: 6px; margin: 10px 0; }
+dl.fields div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; padding: 8px 12px; background: var(--card); border-radius: 8px; }
+dl.fields dt { font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88rem; }
+dl.fields dd { margin: 0; }
+
+/* 오늘 메뉴 표 */
+.menu-today { margin: 10px 0; }
+.menu-today .when { font-size: .88rem; color: var(--text-soft); font-weight: 700; margin-bottom: 6px; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.menu-grid div { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; font-size: .84rem; font-weight: 700; }
+.menu-grid img { width: 56px; height: 56px; object-fit: contain; display: block; margin: 0 auto 4px; }
+
+.pager a.disabled { pointer-events: none; opacity: .55; }
+
+@media (max-width: 640px) {
+  .vote-links, .shots { grid-template-columns: 1fr; }
+  dl.fields div { grid-template-columns: 1fr; gap: 2px; }
+  .ask { font-size: 1.08rem; }
+}
+
+/* ---------- 화면 예시(캡처에 준하는 그림, 글자로 그려 확대해도 선명하다) ---------- */
+.guide details { border: 1px solid var(--border); border-radius: 12px; background: #fff; margin: 10px 0; }
+.guide summary { cursor: pointer; padding: 14px 16px; font-weight: 800; font-size: 1.02rem; list-style: none; display: flex; gap: 10px; align-items: center; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::after { content: "펼치기 ▾"; margin-left: auto; font-size: .8rem; color: var(--muted); font-weight: 700; }
+.guide details[open] > summary::after { content: "접기 ▴"; }
+.guide summary .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; }
+.guide .gbody { padding: 4px 16px 16px; }
+.gstep { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; align-items: start; padding: 14px 0; border-top: 1px dashed var(--border); }
+.gstep:first-child { border-top: 0; }
+.gstep .say b.k { display: inline-block; background: #fff3c4; border: 1px solid #e8c44a; border-radius: 6px; padding: 0 6px; }
+.gstep .say .num { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: .82rem; align-items: center; justify-content: center; margin-right: 6px; }
+.gstep .say p { margin: 4px 0; font-size: 1rem; line-height: 1.65; }
+.mock { border: 2px solid #c9ccd6; border-radius: 12px; overflow: hidden; background: #fff; font-size: 15px; box-shadow: 0 6px 16px rgba(0,0,0,.06); }
+.mock .bar { background: #eef0f4; padding: 7px 10px; display: flex; gap: 6px; align-items: center; border-bottom: 1px solid #d8dbe3; }
+.mock .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d1d4dc; display: inline-block; }
+.mock .bar .url { flex: 1; background: #fff; border-radius: 6px; padding: 3px 10px; font-size: 13px; color: #444; font-family: ui-monospace, Menlo, monospace; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mock .screen { padding: 16px; }
+.mock.gh .screen { background: #f6f8fa; color: #1f2328; }
+.mock.dark .screen { background: #0d1117; color: #e6edf3; }
+.mock .h { font-weight: 800; font-size: 18px; margin: 0 0 12px; }
+.mock .f { margin: 0 0 10px; }
+.mock .f label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.mock .f label:has(+ * .hl), .mock .f label:has(+ .hl) { margin-bottom: 18px; }  /* 번호 동그라미가 이름표를 가리지 않게 */
+.mock .row:has(.hl) + .f { margin-top: 18px; }
+.mock .f .box { border: 1px solid #c9ccd6; border-radius: 6px; padding: 7px 10px; background: #fff; color: #555; min-height: 18px; }
+.mock .btn { display: inline-block; border-radius: 6px; padding: 8px 14px; font-weight: 800; border: 1px solid #c9ccd6; background: #fff; color: #1f2328; margin: 4px 4px 0 0; }
+.mock .btn.green { background: #1f883d; border-color: #1a7f37; color: #fff; }
+.mock .btn.red { background: #ff4b4b; border-color: #ff4b4b; color: #fff; }
+.mock .btn.dark { background: #24292f; border-color: #24292f; color: #fff; }
+.mock .hl { outline: 4px solid #ff7a00; outline-offset: 3px; border-radius: 8px; position: relative; }
+.mock .hl::after { content: attr(data-n); position: absolute; top: -14px; right: -14px; width: 26px; height: 26px; border-radius: 50%; background: #ff7a00; color: #fff; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.mock .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.mock .muted { color: #6e7781; font-size: 13px; }
+.mock .tag { display: inline-block; padding: 2px 8px; border-radius: 99px; background: #ddf4ff; color: #0969da; font-weight: 700; font-size: 13px; }
+.mock .menu { border: 1px solid #c9ccd6; border-radius: 8px; background: #fff; padding: 6px 0; max-width: 260px; }
+.mock .menu div { padding: 6px 12px; }
+.mock .file { display: flex; gap: 8px; padding: 8px 10px; border-top: 1px solid #d8dbe3; background: #fff; font-family: ui-monospace, Menlo, monospace; }
+.mock .editor { background: #fff; border: 1px solid #c9ccd6; border-radius: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; padding: 8px 10px; line-height: 1.6; white-space: pre; overflow-x: auto; }
+.mock .app h1 { font-size: 26px; margin: 4px 0 8px; color: #31333f; }
+.mock .app p { margin: 0; color: #31333f; }
+.mock img { max-width: 100%; display: block; border-radius: 6px; }
+@media (max-width: 760px) { .gstep { grid-template-columns: 1fr; } }
+@media (prefers-contrast: more) { .mock .hl { outline-color: #000; } }
+
+/* 표 안의 긴 주소가 휴대폰 너비를 넘지 않게 */
+.daymap code { overflow-wrap: anywhere; }
+
+/* ---------- 메모장, 폴더, 저장 창 ---------- */
+.mock.win .bar { background: #e6f0fb; justify-content: space-between; }
+.mock.win .ttl { font-weight: 700; font-size: 14px; color: #1f2328; }
+.mock.win .ctl { color: #57606a; font-size: 12px; letter-spacing: 4px; }
+.mock .menubar { font-size: 13px; color: #57606a; margin: -6px 0 10px; }
+.mock .btn.blue { background: #0067c0; border-color: #0067c0; color: #fff; }
+.mock .path { border: 1px solid #c9ccd6; border-radius: 6px; padding: 8px 10px; margin-bottom: 16px; }
+.mock .sv { display: grid; grid-template-columns: 82px 1fr; gap: 16px 10px; align-items: center; padding-right: 12px; }
+.mock .sv label { font-size: 14px; font-weight: 700; }
+.mock .sv .box { border: 1px solid #c9ccd6; border-radius: 6px; padding: 6px 10px; background: #fff; }
+.mock .ico { font-size: 44px; line-height: 1.1; text-align: center; padding: 8px 12px; }
+.mock .ico span { display: block; font-size: 14px; }
+.mock .drop { border: 2px dashed #8c959f; border-radius: 8px; background: #fff; text-align: center; padding: 16px 10px; font-size: 14px; }
+.mock .lnk { color: #0969da; font-weight: 700; overflow-wrap: anywhere; }
+.mock .set, .mock .live { border: 1px solid #c9ccd6; border-radius: 8px; background: #fff; padding: 12px; margin: 16px 0; }
+.mock .set { display: flex; justify-content: space-between; align-items: center; }
+.gstep .mock, .pair .mock { margin: 0; min-width: 0; }
+.mock .bar > .hl { font-size: 17px; line-height: 1; margin: 0 14px 0 6px; padding: 2px; }
+.mock .bar .url:has(.hl) { overflow: visible; font-size: 12px; }
+.mock .url .hl { margin-right: 16px; }
+.mock .editor .hl { margin: 6px 5px; }
+.mock .lnk .hl, .mock .muted .hl { margin-top: 8px; }
+.mock .menu .hl { margin-left: 8px; }
+.guide code, .fc code { overflow-wrap: anywhere; word-break: keep-all; }
+
+/* 코드와 화면 짝 */
+.pair { display: grid; grid-template-columns: 1.15fr auto 1fr; gap: 12px; align-items: center; margin: 16px 0; }
+.c1 { background: #ffe3c2; border-radius: 4px; } .c2 { background: #d3f3df; border-radius: 4px; }
+.arr { text-align: center; color: #d9480f; font-size: .84rem; }
+.arr b { display: block; } .arr span { font-size: 1.7rem; line-height: 1; }
+
+/* 한눈에 보는 흐름 */
+.flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center; margin: 16px 0; }
+.fc { align-self: stretch; border: 2px solid #ffc078; border-radius: 16px; background: #fff9f0; padding: 14px 10px; text-align: center; }
+.fc.go { border-color: #69db7c; background: #f0fff4; }
+.fc .pic { font-size: 2.6rem; line-height: 1.2; } .fc .t { font-weight: 800; } .fc p { margin: 4px 0 0; font-size: .88rem; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .pair, .flow { grid-template-columns: 1fr; } .arr span { display: inline-block; transform: rotate(90deg); } }
+.mock:has(.bar .hl) { overflow: visible; } .mock:has(.bar .hl) .bar { border-radius: 10px 10px 0 0; }
+.mock .bar .hl::after { top: -20px; }
